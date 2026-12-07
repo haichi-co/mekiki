@@ -5,7 +5,8 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
 const bundled = fileURLToPath(new URL('../profiles/', import.meta.url));
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const validId = id => typeof id === 'string' && id.length <= 64 && ID.test(id);
 const MAX_FILES = 64, MAX_BYTES = 16384, MAX_DEPTH = 64;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -32,20 +33,20 @@ function parseProfile(file) {
     if (!entry || Object.hasOwn(fields, entry[1])) throw new Error('Invalid profile metadata');
     fields[entry[1]] = entry[2];
   }
-  if (!ID.test(fields.id || '') || !/^[1-9][0-9]*$/.test(fields.version || '') || !Number.isSafeInteger(Number(fields.version))) throw new Error('Invalid profile id or version');
+  if (!validId(fields.id) || !/^[1-9][0-9]*$/.test(fields.version || '') || !Number.isSafeInteger(Number(fields.version))) throw new Error('Invalid profile id or version');
   if (fields.description && /[\[\]{}#"']/.test(fields.description)) throw new Error('Invalid description');
   let dependencies = [];
   if (fields.extends !== undefined) {
     if (!/^\[(?:[a-z0-9-]+(?:, [a-z0-9-]+)*)?\]$/.test(fields.extends)) throw new Error('Invalid extends list');
     dependencies = fields.extends.slice(1,-1) ? fields.extends.slice(1,-1).split(', ') : [];
-    if (dependencies.some(id => !ID.test(id)) || new Set(dependencies).size !== dependencies.length) throw new Error('Invalid extends list');
+    if (dependencies.some(id => !validId(id)) || new Set(dependencies).size !== dependencies.length) throw new Error('Invalid extends list');
   }
   return {id:fields.id, version:Number(fields.version), ...(fields.description ? {description:fields.description} : {}), extends:dependencies, body:match[2], sha256:file.sha256};
 }
 
 /** Host supplies the trusted directory; profile names never become filesystem paths. */
 export async function resolveReviewProfiles({trustedDirectory, defaults = [], requested = []} = {}) {
-  if (!Array.isArray(defaults) || !Array.isArray(requested) || defaults.length + requested.length > MAX_FILES || [...defaults,...requested].some(id => typeof id !== 'string' || !ID.test(id))) throw new Error('Invalid selection');
+  if (!Array.isArray(defaults) || !Array.isArray(requested) || defaults.length + requested.length > MAX_FILES || [...defaults,...requested].some(id => !validId(id))) throw new Error('Invalid selection');
   const base = await readFileBounded(path.join(bundled,'base.md'));
   const profiles = new Map();
   let count = 0;
