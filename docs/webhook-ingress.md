@@ -1,0 +1,11 @@
+# Webhook ingress
+
+The [manifest example](../app/manifest.example.json) is inert: substitute the actual HTTPS endpoint only during separately authorized registration. It subscribes to issue_comment and requests Contents read, Pull requests write, Issues read and Checks read. Metadata read is implicit. No OAuth, setup redirects, additional event subscriptions or commit-status permission is requested.
+
+The [GitHub webhook payload reference](https://docs.github.com/en/webhooks/webhook-events-and-payloads#issue_comment), [signature validation guidance](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) and [manifest reference](https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest) govern live integration.
+
+Pass raw Uint8Array bytes, the X-Hub-Signature-256 and X-GitHub-Event header values, the trusted deployment secret and an already validated fresh policy to handleWebhook. The HTTP boundary must enforce a streaming 1 MiB maximum before buffering, reject ambiguous/duplicate headers and never log raw payloads or credentials. handleWebhook additionally checks the byte limit, verifies HMAC using constant-time digest comparison, then decodes and parses. It makes no network calls.
+
+Only a created PR conversation comment with exact single-line /review or /review followed by one to eight distinct space-separated lower-case kebab-case profile IDs (64 characters each) is eligible. No bot authors or senders, no author/sender mismatch. IDs must be positive JSON safe integers; unsupported larger numeric IDs are rejected, not rounded into admitted IDs. No raw comment content survives in the request.
+
+The admission evaluator denies unknown or disabled accounts/operators and out-of-policy repositories before content retrieval. An accepted result is NOT proof of actual installation scope or current PR state. The downstream transport must verify installation/repository identity, freshness and authorization before reading or publishing. Requested and default profiles remain separate for deterministic resolution. The replay key uses signed installation/repository/comment IDs, not an unsigned delivery header; durable claiming and recovery are a later task. The parser alone does not enforce replay protection or execute a review.
