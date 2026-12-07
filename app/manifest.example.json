@@ -1,0 +1,20 @@
+{
+  "name": "mekiki",
+  "url": "https://github.com/haichi-co/mekiki",
+  "hook_attributes": {
+    "url": "https://example.invalid/github/webhook",
+    "active": true
+  },
+  "public": true,
+  "request_oauth_on_install": false,
+  "setup_on_update": false,
+  "default_permissions": {
+    "contents": "read",
+    "pull_requests": "write",
+    "issues": "read",
+    "checks": "read"
+  },
+  "default_events": [
+    "issue_comment"
+  ]
+}
