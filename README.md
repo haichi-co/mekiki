@@ -19,6 +19,10 @@ npm run validate
 
 npm run validate combines strict no-emit checking and the native TypeScript smoke test. The lockfile fixes the installed dependency and integrity; .npmrc sets a seven-day minimum release age for dependency resolution, strict engines and disabled lifecycle scripts. The release-age setting is not a substitute for reviewing changes to a committed lockfile. CI verifies the bundled npm version and the release-age configuration.
 
+## Review profiles
+
+See [review instructions and profile composition](docs/review-profiles.md) for the offline resolver and trust boundaries.
+
 ## Deployment policy
 
 See [the versioned policy contract](docs/deployment-policy.md) and [inert example](examples/deployment-policy.json). The application does not include actual deployment configuration.
