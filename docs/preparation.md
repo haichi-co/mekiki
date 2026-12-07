@@ -1,0 +1,7 @@
+# Trusted review preparation
+
+prepareReview composes [signed ingress](webhook-ingress.md), [durable claims](request-ledger.md), [scoped authentication](github-auth.md) and [bounded evidence](evidence.md). The host supplies exact raw webhook bytes, signature/event headers, secret, a currently validated fresh external policy, an existing open ledger and the trusted App client. No HTTP listener or deployment is included.
+
+Denied/ignored input never claims or calls GitHub. An atomic durable claim precedes network access. Duplicate, stale, future or capacity outcomes never call GitHub. Only a scoped read lease can capture evidence. Preparation failure marks the claim failed without attempting publication; if the state update fails, processing remains unresolved and no retry is authorized. Successful preparation leaves the claim processing and returns only the claim ID, admitted request and bounded evidence to the trusted orchestrator.
+
+The returned context may contain private repository evidence and internal identity metadata; never log it publicly or pass the policy, webhook secret, App key, token or raw payload to inference. Downstream execution must minimize provider inputs, enforce isolation/budgets, verify output and recheck current policy, revisions and ledger state before any write. Actual HTTP handling, provider and publication integration are separate. Fixture tests use real HMAC and local SQLite plus a fake scoped read client; no live App or credentials.
