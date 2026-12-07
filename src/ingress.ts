@@ -9,6 +9,7 @@ export interface ReviewRequest {
   readonly operatorId: string;
   readonly pullRequest: number;
   readonly commentId: string;
+  readonly commentCreatedAt: string;
   readonly replayKey: string;
   readonly requestedProfiles: readonly string[];
   readonly defaultProfiles: readonly string[];
@@ -25,6 +26,12 @@ function positive(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 function id(value: unknown): string | undefined { return positive(value) ? String(value) : undefined; }
+/** GitHub comment creation time: canonical, signed, UTC, second precision. */
+export function parseCommentTime(value: unknown): number | undefined {
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/u.test(value)) return undefined;
+  const ms=Date.parse(value);
+  return Number.isSafeInteger(ms) && ms>=0 && new Date(ms).toISOString().replace('.000Z','Z')===value ? ms : undefined;
+}
 const ignored = (reason: string): IngressResult => ({status:'ignored',reason});
 const denied = (reason: string): IngressResult => ({status:'denied',reason});
 
@@ -58,7 +65,9 @@ export function parseAuthenticatedComment(event: string, value: unknown, policy:
   const installationId = id(installation?.id), accountId = id(owner?.id),
     repositoryId = id(repo?.id), operatorId = id(sender.id), authorId = id(author.id), commentId = id(comment.id);
   const repository = repo?.full_name;
+  const commentCreatedAt = comment.created_at;
   if (!installationId || !accountId || !repositoryId || !operatorId || !authorId || !commentId ||
+      typeof commentCreatedAt !== 'string' || parseCommentTime(commentCreatedAt) === undefined ||
       !positive(issue.number) || typeof repository !== 'string' ||
       !/^[A-Za-z0-9][A-Za-z0-9-]{0,99}\/[A-Za-z0-9_.-]{1,100}$/u.test(repository) ||
       repository.split('/')[1] === '.' || repository.split('/')[1] === '..' ||
@@ -68,7 +77,7 @@ export function parseAuthenticatedComment(event: string, value: unknown, policy:
   if (!admission.allowed) return denied(admission.reason);
   return {status:'accepted',request:{
     installationId, accountId, repositoryId, repository, operatorId, pullRequest:issue.number,
-    commentId, replayKey:`issue_comment:${installationId}:${repositoryId}:${commentId}`,
+    commentId, commentCreatedAt, replayKey:`issue_comment:${installationId}:${repositoryId}:${commentId}`,
     requestedProfiles, defaultProfiles:admission.defaultProfiles, allowedDispositions:admission.allowedDispositions
   }};
 }
