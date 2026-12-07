@@ -4,7 +4,7 @@ Mekiki is a planned self-hostable GitHub App for evidence-gated pull request rev
 
 ## Status
 
-Development baseline only. No App registration, review execution, installation credentials, or production configuration is provided yet. The MVP scope is tracked in [#1](https://github.com/haichi-co/mekiki/issues/1).
+Development baseline and external policy contract only. No App registration, review execution, installation credentials, or production configuration is provided yet. The MVP scope is tracked in [#1](https://github.com/haichi-co/mekiki/issues/1).
 
 ## Development
 
@@ -18,6 +18,10 @@ npm run validate
 ```
 
 npm run validate combines strict no-emit checking and the native TypeScript smoke test. The lockfile fixes the installed dependency and integrity; .npmrc sets a seven-day minimum release age for dependency resolution, strict engines and disabled lifecycle scripts. The release-age setting is not a substitute for reviewing changes to a committed lockfile. CI verifies the bundled npm version and the release-age configuration.
+
+## Deployment policy
+
+See [the versioned policy contract](docs/deployment-policy.md) and [inert example](examples/deployment-policy.json). The application does not include actual deployment configuration.
 
 ## Development governance
 
