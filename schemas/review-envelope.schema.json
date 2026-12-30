@@ -1,0 +1,753 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mekiki review envelopes v1",
+  "description": "Structural contract. Runtime additionally enforces aggregate UTF-8 limits, trusted request binding, profile uniqueness, target consistency and verdict/finding consistency.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "target": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "type": "string",
+          "maxLength": 201,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}/(?!\\.{1,2}(?![\\s\\S]))[A-Za-z0-9_.-]{1,100}(?![\\s\\S])"
+        },
+        "repositoryId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+        },
+        "pullRequest": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "baseSha": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+        },
+        "headSha": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+        },
+        "headRepositoryId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "repository",
+        "repositoryId",
+        "pullRequest",
+        "baseSha",
+        "headSha",
+        "headRepositoryId"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*(?![\\s\\S])"
+        },
+        "workerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*(?![\\s\\S])"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "base": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "sha256": {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          },
+          "required": [
+            "version",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        },
+        "requestSha256": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "runId",
+        "workerId",
+        "target",
+        "base",
+        "profiles",
+        "requestSha256"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            1
+          ]
+        },
+        "runId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*(?![\\s\\S])"
+        },
+        "workerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*(?![\\s\\S])"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "instructions": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "sha256": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 16384,
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "version",
+                "sha256",
+                "body"
+              ],
+              "additionalProperties": false
+            },
+            "profiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "id",
+                  "version",
+                  "sha256",
+                  "body"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "base",
+            "profiles"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "schemaVersion": {
+              "enum": [
+                1
+              ]
+            },
+            "repository": {
+              "type": "string",
+              "maxLength": 201,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}/(?!\\.{1,2}(?![\\s\\S]))[A-Za-z0-9_.-]{1,100}(?![\\s\\S])"
+            },
+            "repositoryId": {
+              "type": "string",
+              "maxLength": 32,
+              "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+            },
+            "pr": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "body": {
+                  "type": "string",
+                  "maxLength": 65536
+                },
+                "draft": {
+                  "type": "boolean"
+                },
+                "baseSha": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+                },
+                "headSha": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+                },
+                "headRepositoryId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 32,
+                      "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "changedFiles": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "additions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "deletions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "number",
+                "title",
+                "body",
+                "draft",
+                "baseSha",
+                "headSha",
+                "headRepositoryId",
+                "changedFiles",
+                "additions",
+                "deletions"
+              ],
+              "additionalProperties": false
+            },
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+)*(?![\\s\\S])"
+                  },
+                  "status": {
+                    "enum": [
+                      "added",
+                      "removed",
+                      "modified",
+                      "renamed",
+                      "copied",
+                      "changed",
+                      "unchanged"
+                    ]
+                  },
+                  "additions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "deletions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "previousPath": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+)*(?![\\s\\S])"
+                  },
+                  "patch": {
+                    "type": "string",
+                    "maxLength": 65536
+                  }
+                },
+                "required": [
+                  "path",
+                  "status",
+                  "additions",
+                  "deletions"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 200
+            },
+            "baseGuidance": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "enum": [
+                        "AGENTS.md"
+                      ]
+                    },
+                    "baseSha": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+                    },
+                    "blobSha": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 32768
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "baseSha",
+                    "blobSha",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "linkedIssues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                },
+                "required": [
+                  "number",
+                  "title",
+                  "body",
+                  "state"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 5
+            },
+            "checkRuns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 32,
+                    "pattern": "^[1-9][0-9]*(?![\\s\\S])"
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "conclusion": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "headSha": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "status",
+                  "conclusion",
+                  "headSha"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 200
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "HEAD_REPOSITORY_UNAVAILABLE",
+                      "PATCH_UNAVAILABLE",
+                      "PATCH_LIMIT",
+                      "PATCH_INCOMPLETE",
+                      "GUIDANCE_ABSENT",
+                      "GUIDANCE_UNAVAILABLE",
+                      "ISSUE_REFERENCE_INVALID",
+                      "ISSUE_REFERENCE_LIMIT",
+                      "ISSUE_UNAVAILABLE",
+                      "CHECK_COUNT_LIMIT",
+                      "CHECKS_EMPTY",
+                      "CHECKS_UNAVAILABLE"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "pattern": "^(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+)*(?![\\s\\S])"
+                  },
+                  "number": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 220
+            },
+            "coverage": {
+              "type": "object",
+              "properties": {
+                "fullFileContents": {
+                  "enum": [
+                    false
+                  ]
+                },
+                "nestedGuidance": {
+                  "enum": [
+                    false
+                  ]
+                },
+                "linkedIssues": {
+                  "enum": [
+                    "same-repository closing references only"
+                  ]
+                },
+                "checks": {
+                  "enum": [
+                    "head-SHA check-run summaries only"
+                  ]
+                },
+                "behavioralExecution": {
+                  "enum": [
+                    false
+                  ]
+                },
+                "diff": {
+                  "enum": [
+                    "GitHub pull-request file patches; baseSha is target tip, not necessarily merge base"
+                  ]
+                }
+              },
+              "required": [
+                "fullFileContents",
+                "nestedGuidance",
+                "linkedIssues",
+                "checks",
+                "behavioralExecution",
+                "diff"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "schemaVersion",
+            "repository",
+            "repositoryId",
+            "pr",
+            "files",
+            "baseGuidance",
+            "linkedIssues",
+            "checkRuns",
+            "gaps",
+            "coverage"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "runId",
+        "workerId",
+        "target",
+        "instructions",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            1
+          ]
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "verdict": {
+          "enum": [
+            "COMMENT",
+            "APPROVE",
+            "REQUEST_CHANGES"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "severity": {
+                "enum": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P3"
+                ]
+              },
+              "confidence": {
+                "type": "integer",
+                "minimum": 75,
+                "maximum": 100
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 1024,
+                "minLength": 1,
+                "pattern": "^(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+(?:/(?!\\.{1,2}(?:/|(?![\\s\\S])))[^/\\\\\\u0000-\\u001f]+)*(?![\\s\\S])"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "side": {
+                "enum": [
+                  "LEFT",
+                  "RIGHT"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "evidence": {
+                "type": "string",
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "causalImpact": {
+                "type": "string",
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "counterevidence": {
+                "type": "string",
+                "maxLength": 4096,
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "severity",
+              "confidence",
+              "path",
+              "line",
+              "side",
+              "title",
+              "evidence",
+              "causalImpact",
+              "counterevidence"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "coverage": {
+          "type": "string",
+          "maxLength": 4096,
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "maxItems": 32,
+          "minItems": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "binding",
+        "verdict",
+        "summary",
+        "findings",
+        "coverage",
+        "validation",
+        "limitations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -21,7 +21,7 @@ npm run validate combines strict no-emit checking and the native TypeScript smok
 
 ## Review profiles
 
-See [review instructions and profile composition](docs/review-profiles.md) for the offline resolver and trust boundaries.
+See [review instructions and profile composition](docs/review-profiles.md) for the offline resolver and trust boundaries, and [review envelopes](docs/review-envelope.md) for the provider-neutral request and strict result contract.
 
 ## Deployment policy
 
